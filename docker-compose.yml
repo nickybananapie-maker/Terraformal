@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    image: terraformal:latest
+    container_name: terraformal-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_CHECKPOINT_PATH=${MODEL_CHECKPOINT_PATH:-}
+      - MODEL_CONFIG_PATH=config/model_config.yaml
+      - MODEL_DEVICE=${MODEL_DEVICE:-cpu}
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - TRAINING_DATA_DIR=data/raw
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./outputs:/app/outputs
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # GPU training container — run manually:
+  # docker-compose run --rm trainer python scripts/train.py
+  trainer:
+    build: .
+    image: terraformal:latest
+    container_name: terraformal-trainer
+    command: ["echo", "Run: docker-compose run --rm trainer python scripts/train.py --config config/model_config.yaml"]
+    environment:
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - WANDB_PROJECT=${WANDB_PROJECT:-terraformal}
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./logs:/app/logs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    profiles:
+      - training

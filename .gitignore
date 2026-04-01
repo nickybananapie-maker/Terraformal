@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Data & outputs (don't commit raw blueprints or generated files)
+data/raw/
+data/processed/
+outputs/
+*.glb
+*.gltf
+*.obj
+*.stl
+
+# Checkpoints & logs (large binary files)
+checkpoints/
+logs/
+wandb/
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
