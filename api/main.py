@@ -14,6 +14,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.routes import generate, estimate, upload, materials
+from api.routes import session as session_routes
+from api.routes import intake as intake_routes
+from api.routes import export as export_routes
 from api.schemas.requests import HealthResponse
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -74,6 +77,9 @@ def create_app() -> FastAPI:
     app.include_router(estimate.router)
     app.include_router(upload.router)
     app.include_router(materials.router)
+    app.include_router(session_routes.router)
+    app.include_router(intake_routes.router)
+    app.include_router(export_routes.router)
 
     @app.get("/health", response_model=HealthResponse, tags=["system"])
     async def health() -> HealthResponse:

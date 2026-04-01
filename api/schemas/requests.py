@@ -8,21 +8,24 @@ from typing import Any, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
+# ── Legacy direct-generate schemas (kept for backwards compat) ────────────────
+
 class GenerateRequest(BaseModel):
     """
-    Request body for POST /generate — creates a new house plan.
+    Request body for POST /generate — creates a new house plan directly
+    from structured requirements (bypasses the multimodal intake flow).
     """
-    num_bedrooms: int = Field(default=3, ge=1, le=20, description="Number of bedrooms")
-    num_bathrooms: int = Field(default=2, ge=1, le=20, description="Number of bathrooms")
-    has_garage: bool = Field(default=False, description="Include a garage")
-    has_balcony: bool = Field(default=False, description="Include a balcony")
-    total_area_m2: float = Field(default=120.0, gt=20.0, le=5000.0, description="Target floor area in m²")
-    style: str = Field(default="modern", description="Architectural style: modern | traditional | minimal | colonial")
-    floors: int = Field(default=1, ge=1, le=10, description="Number of floors / storeys")
-    country: str = Field(default="US", description="ISO country code for cost localisation (e.g. US, GB, AU, DE)")
-    currency: Optional[str] = Field(default=None, description="Currency code override (e.g. USD, EUR, GBP). Defaults to country currency.")
-    temperature: float = Field(default=0.8, ge=0.1, le=2.0, description="Generation temperature")
-    include_cost_estimate: bool = Field(default=True, description="Include cost & timeline estimate in response")
+    num_bedrooms: int = Field(default=3, ge=1, le=20)
+    num_bathrooms: int = Field(default=2, ge=1, le=20)
+    has_garage: bool = Field(default=False)
+    has_balcony: bool = Field(default=False)
+    total_area_m2: float = Field(default=120.0, gt=20.0, le=5000.0)
+    style: str = Field(default="modern")
+    floors: int = Field(default=1, ge=1, le=10)
+    country: str = Field(default="US")
+    currency: Optional[str] = None
+    temperature: float = Field(default=0.8, ge=0.1, le=2.0)
+    include_cost_estimate: bool = Field(default=True)
 
     @field_validator("style")
     @classmethod
@@ -39,15 +42,6 @@ class GenerateRequest(BaseModel):
         return v.upper().strip()
 
 
-class UploadBlueprintResponse(BaseModel):
-    """Response after uploading a training blueprint."""
-    job_id: str
-    filename: str
-    format: str
-    status: str
-    message: str
-
-
 class GenerateResponse(BaseModel):
     """Response body for POST /generate."""
     job_id: str
@@ -57,8 +51,45 @@ class GenerateResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+# ── Session-based generate (multimodal flow) ──────────────────────────────────
+
+class SessionGenerateRequest(BaseModel):
+    """
+    Generate a floor plan from a completed design-intent session.
+    The session must have confidence_score >= 0.65 or force=True.
+    """
+    session_id: str
+    force: bool = Field(default=False,
+                        description="Generate even if confidence < threshold")
+    temperature: float = Field(default=0.8, ge=0.1, le=2.0)
+    include_cost_estimate: bool = Field(default=True)
+    region: str = Field(default="US")
+    currency: Optional[str] = None
+
+
+class SessionGenerateResponse(BaseModel):
+    session_id: str
+    plan: dict[str, Any]
+    cost_estimate: Optional[dict[str, Any]] = None
+    gltf_base64: Optional[str] = None
+    confidence_score: float
+    warnings: list[str] = Field(default_factory=list)
+
+
+# ── Upload ────────────────────────────────────────────────────────────────────
+
+class UploadBlueprintResponse(BaseModel):
+    """Response after uploading a training blueprint."""
+    job_id: str
+    filename: str
+    format: str
+    status: str
+    message: str
+
+
+# ── Cost estimate ─────────────────────────────────────────────────────────────
+
 class CostEstimateRequest(BaseModel):
-    """Request body for POST /estimate — cost estimate for an existing plan dict."""
     plan: dict[str, Any]
     region: str = Field(default="US")
     currency: Optional[str] = None
@@ -79,6 +110,8 @@ class CostEstimateResponse(BaseModel):
     line_items: list[dict[str, Any]]
 
 
+# ── Materials ─────────────────────────────────────────────────────────────────
+
 class MaterialPriceResponse(BaseModel):
     key: str
     name: str
@@ -89,6 +122,8 @@ class MaterialPriceResponse(BaseModel):
     currency: str
     region: str
 
+
+# ── System ────────────────────────────────────────────────────────────────────
 
 class HealthResponse(BaseModel):
     status: str

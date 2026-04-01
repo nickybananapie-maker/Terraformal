@@ -4,6 +4,18 @@ uvicorn[standard]>=0.30.0
 pydantic>=2.7.0
 python-multipart>=0.0.9
 
+# ── Claude API (vision analysis + design synthesis) ───────────────────────────
+anthropic>=0.40.0             # Opus 4.6 + Files API + adaptive thinking
+
+# ── PDF export ────────────────────────────────────────────────────────────────
+reportlab>=4.2.0              # Pure-Python PDF generation
+
+# ── IFC / BIM export (Revit-compatible open standard) ────────────────────────
+# ifcopenshell must be installed separately — pre-built wheels at:
+#   https://blenderbim.org/docs-python/ifcopenshell-python/installation.html
+# or via conda:  conda install -c conda-forge ifcopenshell
+# ifcopenshell>=0.7.0
+
 # ── Core ML: Qwen2.5-7B QLoRA fine-tuning ────────────────────────────────────
 torch>=2.3.0
 torchvision>=0.18.0
