@@ -7,8 +7,6 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 
 from api.schemas.requests import CostEstimateRequest, CostEstimateResponse
-from generation.floor_plan.layout_builder import resolve_layout
-from cost_engine.pricing.estimator import estimate
 
 router = APIRouter(prefix="/estimate", tags=["cost"])
 
@@ -19,6 +17,8 @@ async def estimate_cost(body: CostEstimateRequest) -> CostEstimateResponse:
     Estimate cost and build time for an existing plan dict.
     """
     try:
+        from generation.floor_plan.layout_builder import resolve_layout
+        from cost_engine.pricing.estimator import estimate
         layout = resolve_layout(body.plan)
         est = estimate(layout, region=body.region, currency=body.currency,
                        contingency_factor=body.contingency_factor)

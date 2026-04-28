@@ -14,9 +14,6 @@ from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, HTTPException, BackgroundTasks
 
 from api.schemas.requests import UploadBlueprintResponse
-from data.parsers.pdf_parser import parse_pdf
-from data.parsers.cad_parser import parse_dxf
-from data.parsers.model3d_parser import parse_3d_model
 
 router = APIRouter(prefix="/upload", tags=["data"])
 
@@ -45,6 +42,7 @@ def _preprocess_and_save(file_path: Path, fmt: str, job_id: str) -> None:
     try:
         import json
         if fmt == "pdf":
+            from data.parsers.pdf_parser import parse_pdf
             blueprints = parse_pdf(file_path)
             data = [
                 {
@@ -72,6 +70,7 @@ def _preprocess_and_save(file_path: Path, fmt: str, job_id: str) -> None:
                 for bp in blueprints
             ]
         elif fmt == "cad":
+            from data.parsers.cad_parser import parse_dxf
             bp = parse_dxf(file_path)
             data = {
                 "source_path": bp.source_path,
@@ -88,6 +87,7 @@ def _preprocess_and_save(file_path: Path, fmt: str, job_id: str) -> None:
                 ],
             }
         else:
+            from data.parsers.model3d_parser import parse_3d_model
             model = parse_3d_model(file_path)
             data = {
                 "source_path": model.source_path,

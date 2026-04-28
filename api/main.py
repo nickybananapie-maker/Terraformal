@@ -9,7 +9,6 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
 
-import torch
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -26,22 +25,15 @@ from api.schemas.requests import HealthResponse
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Load the model on startup; release on shutdown."""
-    checkpoint_path = os.getenv("MODEL_CHECKPOINT_PATH", "")
-    config_path = os.getenv("MODEL_CONFIG_PATH", "config/model_config.yaml")
-    device = os.getenv("MODEL_DEVICE", "cuda" if torch.cuda.is_available() else "cpu")
-
     app.state.generator = None
 
-    if checkpoint_path and Path(checkpoint_path).exists():
+    try:
         from model.inference.generator import FloorPlanGenerator
-        app.state.generator = FloorPlanGenerator.from_checkpoint(
-            checkpoint_path=checkpoint_path,
-            config_path=config_path if Path(config_path).exists() else None,
-            device=device,
-        )
-        print(f"[Terraformal] Model loaded from {checkpoint_path} on {device}")
-    else:
-        print("[Terraformal] WARNING: No model checkpoint found. /generate will return 503.")
+        app.state.generator = FloorPlanGenerator.auto()
+        backend = type(app.state.generator._backend).__name__
+        print(f"[Terraformal] Generator ready ({backend})")
+    except Exception as exc:
+        print(f"[Terraformal] Generator not available: {exc}")
 
     yield
 

@@ -7,8 +7,6 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 
 from api.schemas.requests import MaterialPriceResponse
-from cost_engine.materials.material_db import MATERIALS, get_price, REGIONAL_MULTIPLIERS
-from cost_engine.pricing.estimator import _resolve_currency, _currency_rate
 
 router = APIRouter(prefix="/materials", tags=["materials"])
 
@@ -20,6 +18,8 @@ async def list_materials(
     currency: str | None = Query(default=None),
 ) -> list[MaterialPriceResponse]:
     """List all materials with regional pricing."""
+    from cost_engine.materials.material_db import MATERIALS, get_price, REGIONAL_MULTIPLIERS
+    from cost_engine.pricing.estimator import _resolve_currency, _currency_rate
     cur = _resolve_currency(region, currency)
     rate = _currency_rate(cur)
     results = []
@@ -43,4 +43,5 @@ async def list_materials(
 @router.get("/regions", response_model=list[str])
 async def list_regions() -> list[str]:
     """List all supported region codes."""
+    from cost_engine.materials.material_db import REGIONAL_MULTIPLIERS
     return sorted(REGIONAL_MULTIPLIERS.keys())

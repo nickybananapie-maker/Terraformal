@@ -4,8 +4,9 @@ uvicorn[standard]>=0.30.0
 pydantic>=2.7.0
 python-multipart>=0.0.9
 
-# ── Claude API (vision analysis + design synthesis) ───────────────────────────
-anthropic>=0.40.0             # Opus 4.6 + Files API + adaptive thinking
+# ── AI APIs ───────────────────────────────────────────────────────────────────
+anthropic>=0.40.0             # Claude Opus 4.6 — vision analysis + design synthesis
+openai>=1.30.0                # OpenRouter client (OpenAI-compatible) — DeepSeek V3 generation
 
 # ── PDF export ────────────────────────────────────────────────────────────────
 reportlab>=4.2.0              # Pure-Python PDF generation
